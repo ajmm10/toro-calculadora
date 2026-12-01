@@ -34,6 +34,15 @@ services:
     depends_on:
       calculadora:
         condition: service_healthy
+    healthcheck:
+      # Sin esto, `docker compose up --wait` daría por listo el visor en cuanto
+      # arranca el contenedor, antes de que uvicorn acepte conexiones, y las
+      # pruebas end-to-end fallarían por carrera, no por un defecto real.
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/modelos', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     networks: [matrices-net]
 
 networks:

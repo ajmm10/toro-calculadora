@@ -1,0 +1,25 @@
+# Configuración de gitleaks: reglas por defecto más una propia del proyecto.
+title = "Calculadora de matrices y visualizador 3D"
+
+[extend]
+# Conserva las más de 150 reglas que trae gitleaks (AWS, GitHub, Google, Slack, ...)
+useDefault = true
+
+# Regla propia: si algún día estos servicios usan una llave de servicio, tendrá
+# este formato. Sirve para enseñarle a gitleaks los secretos del propio proyecto,
+# no solo los de proveedores conocidos.
+[[rules]]
+id = "matrices-service-token"
+description = "Token de servicio de la calculadora de matrices"
+regex = '''mtx_(live|test)_[0-9a-zA-Z]{32}'''
+keywords = ["mtx_live_", "mtx_test_"]
+
+[allowlist]
+description = "Rutas que no contienen secretos"
+paths = [
+  # Three.js vendorizado: son miles de líneas de terceros, y sus cadenas
+  # largas disparan falsos positivos de entropía.
+  '''modelotoro/vendor/.*''',
+  # La malla del modelo: 10 000 líneas de coordenadas.
+  '''modelotoro/modelo_3d\.csv''',
+]
