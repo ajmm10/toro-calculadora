@@ -1,17 +1,18 @@
 # services.py
 import math
 
+
 def sumar(m1: list[list[float]], m2: list[list[float]]) -> list[list[float]]:
     if len(m1) != len(m2) or len(m1[0]) != len(m2[0]):
         raise ValueError("las matrices deben tener la misma dimensión")
     return [
-        [a + b for a, b in zip(fila1, fila2)]
-        for fila1, fila2 in zip(m1, m2)
+        [a + b for a, b in zip(fila1, fila2, strict=True)]
+        for fila1, fila2 in zip(m1, m2, strict=True)
     ]
 
 
 def transponer(m: list[list[float]]) -> list[list[float]]:
-    return [list(fila) for fila in zip(*m)]
+    return [list(fila) for fila in zip(*m, strict=True)]
 
 
 def multiplicar(m1: list[list[float]], m2: list[list[float]]) -> list[list[float]]:
@@ -36,10 +37,7 @@ def multiplicar(m1: list[list[float]], m2: list[list[float]]) -> list[list[float
 
     columnas_m2 = len(m2[0])
     return [
-        [
-            sum(m1[i][k] * m2[k][j] for k in range(columnas_m1))
-            for j in range(columnas_m2)
-        ]
+        [sum(m1[i][k] * m2[k][j] for k in range(columnas_m1)) for j in range(columnas_m2)]
         for i in range(len(m1))
     ]
 
@@ -84,6 +82,7 @@ def determinante(m: list[list[float]]) -> float:
 
 
 # --- Transformaciones 3D en coordenadas homogéneas (matrices 4x4) ---
+
 
 def traslacion(tx: float, ty: float, tz: float) -> list[list[float]]:
     return [

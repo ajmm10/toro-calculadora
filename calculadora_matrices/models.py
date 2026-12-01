@@ -12,9 +12,7 @@ def _validar_rectangular(m: list[list[float]], etiqueta: str) -> None:
     if not m:
         raise ValueError(f"{etiqueta} está vacía")
     if len(m) > MAX_DIMENSION:
-        raise ValueError(
-            f"{etiqueta}: tiene {len(m)} filas; el máximo es {MAX_DIMENSION}"
-        )
+        raise ValueError(f"{etiqueta}: tiene {len(m)} filas; el máximo es {MAX_DIMENSION}")
     largos = {len(fila) for fila in m}
     if len(largos) != 1:
         raise ValueError(f"{etiqueta}: todas las filas deben tener el mismo largo")
@@ -22,9 +20,7 @@ def _validar_rectangular(m: list[list[float]], etiqueta: str) -> None:
         raise ValueError(f"{etiqueta}: las filas no pueden estar vacías")
     columnas = largos.pop()
     if columnas > MAX_DIMENSION:
-        raise ValueError(
-            f"{etiqueta}: tiene {columnas} columnas; el máximo es {MAX_DIMENSION}"
-        )
+        raise ValueError(f"{etiqueta}: tiene {columnas} columnas; el máximo es {MAX_DIMENSION}")
 
 
 class MatrixCreate(BaseModel):
@@ -65,7 +61,6 @@ class MatrixChain(BaseModel):
         for i, m in enumerate(v):
             _validar_rectangular(m, f"la matriz en la posición {i}")
         return v
-
 
 
 class TransformParams(BaseModel):

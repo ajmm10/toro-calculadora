@@ -47,9 +47,9 @@ async def cabeceras_seguridad(request: Request, call_next):
 # los orígenes de la lista blanca, separados por comas en ORIGENES_PERMITIDOS.
 ORIGENES_PERMITIDOS = [
     o.strip().rstrip("/")
-    for o in os.getenv(
-        "ORIGENES_PERMITIDOS", "http://localhost:8010,http://localhost:8012"
-    ).split(",")
+    for o in os.getenv("ORIGENES_PERMITIDOS", "http://localhost:8010,http://localhost:8012").split(
+        ","
+    )
     if o.strip()
 ]
 app.add_middleware(
@@ -79,7 +79,7 @@ def crear_matriz(payload: MatrixCreate):
     try:
         return repo.crear(payload.model_dump())
     except RepositorioLleno as e:
-        raise HTTPException(409, str(e))
+        raise HTTPException(409, str(e)) from e
 
 
 @app.get("/matrices")
@@ -103,7 +103,7 @@ def sumar_matrices(id1: int, id2: int):
     try:
         return {"resultado": services.sumar(m1["datos"], m2["datos"])}
     except ValueError as e:
-        raise HTTPException(400, str(e))
+        raise HTTPException(400, str(e)) from e
 
 
 @app.post("/operaciones/multiplicar")
@@ -115,7 +115,7 @@ def multiplicar_matrices(id1: int, id2: int):
     try:
         return {"resultado": services.multiplicar(m1["datos"], m2["datos"])}
     except ValueError as e:
-        raise HTTPException(400, str(e))
+        raise HTTPException(400, str(e)) from e
 
 
 @app.post("/operaciones/multiplicar-cadena")
@@ -132,7 +132,7 @@ def multiplicar_cadena(payload: MatrixChain):
             "factores": len(payload.matrices),
         }
     except ValueError as e:
-        raise HTTPException(400, str(e))
+        raise HTTPException(400, str(e)) from e
 
 
 @app.post("/operaciones/transformacion")
@@ -163,4 +163,4 @@ def determinante_matriz(id: int):
     try:
         return {"resultado": services.determinante(m["datos"])}
     except ValueError as e:
-        raise HTTPException(400, str(e))
+        raise HTTPException(400, str(e)) from e
