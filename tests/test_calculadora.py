@@ -42,3 +42,30 @@ def test_repositorio_de_matrices_tiene_tope(cliente):
         cliente.post("/matrices", json={"nombre": f"M{i}", "datos": [[1]]})
     r = cliente.post("/matrices", json={"nombre": "sobra", "datos": [[1]]})
     assert r.status_code == 409
+
+
+def test_nombre_con_marcado_se_rechaza(cliente):
+    """El hallazgo que ZAP marcó en la primera corrida del pipeline.
+
+    El nombre se guarda tal cual y vuelve en el JSON de GET /matrices; un
+    consumidor que lo pinte con innerHTML ejecutaría lo que venga dentro.
+    """
+    r = cliente.post(
+        "/matrices",
+        json={"nombre": "<script>alert(1);</script>", "datos": [[1]]},
+    )
+    assert r.status_code == 422
+
+
+def test_nombre_demasiado_largo_se_rechaza(cliente):
+    r = cliente.post("/matrices", json={"nombre": "A" * 200, "datos": [[1]]})
+    assert r.status_code == 422
+
+
+def test_nombre_normal_se_acepta(cliente):
+    r = cliente.post(
+        "/matrices",
+        json={"nombre": "Rotación Z (90°)", "datos": [[1, 0], [0, 1]]},
+    )
+    assert r.status_code == 200
+    assert r.json()["nombre"] == "Rotación Z (90°)"
