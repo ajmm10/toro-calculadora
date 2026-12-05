@@ -11,6 +11,9 @@ def sumar(m1: list[list[float]], m2: list[list[float]]) -> list[list[float]]:
     ]
 
 
+import math
+
+
 def transponer(m: list[list[float]]) -> list[list[float]]:
     return [list(fila) for fila in zip(*m, strict=True)]
 
@@ -37,7 +40,7 @@ def multiplicar(m1: list[list[float]], m2: list[list[float]]) -> list[list[float
 
     columnas_m2 = len(m2[0])
     return [
-        [sum(m1[i][k] * m2[k][j] for k in range(columnas_m1)) for j in range(columnas_m2)]
+        [sum(m1[i][k] * m2[j][k] for k in range(columnas_m1)) for j in range(columnas_m2)]
         for i in range(len(m1))
     ]
 
