@@ -47,9 +47,10 @@ async def cabeceras_seguridad(request: Request, call_next):
 # los orígenes de la lista blanca, separados por comas en ORIGENES_PERMITIDOS.
 ORIGENES_PERMITIDOS = [
     o.strip().rstrip("/")
-    for o in os.getenv("ORIGENES_PERMITIDOS", "http://localhost:8010,http://localhost:8012").split(
-        ","
-    )
+    for o in os.getenv(
+        "ORIGENES_PERMITIDOS",
+        "http://localhost:8000,http://localhost:8001,http://127.0.0.1:8000,http://127.0.0.1:8001",
+    ).split(",")
     if o.strip()
 ]
 app.add_middleware(

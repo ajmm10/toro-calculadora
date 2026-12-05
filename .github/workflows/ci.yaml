@@ -84,11 +84,11 @@ jobs:
         # --wait espera a que los healthchecks del compose digan "healthy"
         run: docker compose up --build -d --wait
 
-      - name: Playwright contra el visualizador
-        # El visor es quien tiene interfaz; la calculadora responde detrás de él
+      - name: Playwright contra el visor
+        # El visor (modelo-3d) es quien tiene interfaz; la calculadora responde detrás
         run: >
           python -m pytest tests_e2e -v
-          --base-url http://localhost:8012
+          --base-url http://localhost:8000
           --junitxml=reports/e2e.xml
           --tracing retain-on-failure
           --screenshot only-on-failure
@@ -164,7 +164,7 @@ jobs:
           -v "$PWD/reports/zap:/zap/wrk:rw"
           ghcr.io/zaproxy/zaproxy:stable
           zap-api-scan.py
-          -t http://localhost:8010/openapi.json
+          -t http://localhost:8001/openapi.json
           -f openapi
           -c rules.tsv
           -r zap-reporte.html

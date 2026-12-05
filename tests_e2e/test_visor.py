@@ -1,6 +1,6 @@
 """Pruebas end-to-end con Playwright contra los dos servicios levantados.
 
-Correr con:  python -m pytest tests_e2e --base-url http://localhost:8012
+Correr con:  python -m pytest tests_e2e --base-url http://localhost:8000
 
 Estas pruebas valen por lo que las unitarias no pueden ver: que el visor
 cargue en un navegador real, que el WebSocket se abra, y sobre todo que la
