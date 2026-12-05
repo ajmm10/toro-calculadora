@@ -1,4 +1,6 @@
 # models.py
+import re
+
 from pydantic import BaseModel, field_validator
 
 # services.multiplicar es O(n³) en Python puro y los endpoints no tienen
@@ -6,6 +8,16 @@ from pydantic import BaseModel, field_validator
 # servicio indefinidamente.
 MAX_DIMENSION = 50
 MAX_MATRICES_EN_CADENA = 10
+
+# El nombre se guarda tal cual y vuelve en el JSON de GET /matrices. Un
+# consumidor que lo pinte con innerHTML ejecutaría lo que venga dentro, así
+# que se valida en el servidor: la defensa no puede depender de que todos los
+# clientes escapen bien.
+MAX_LARGO_NOMBRE = 80
+# Se bloquea lo que construye marcado —< > &— y los caracteres de control.
+# Una lista blanca de caracteres rechazaría nombres legítimos como
+# "Rotación Z (90°)" sin añadir seguridad: el vector es el marcado, no la ñ.
+_CARACTERES_PROHIBIDOS = re.compile(r"[<>&]|[\x00-\x1f\x7f]")
 
 
 def _validar_rectangular(m: list[list[float]], etiqueta: str) -> None:
@@ -26,6 +38,18 @@ def _validar_rectangular(m: list[list[float]], etiqueta: str) -> None:
 class MatrixCreate(BaseModel):
     nombre: str
     datos: list[list[float]]
+
+    @field_validator("nombre")
+    @classmethod
+    def nombre_sin_marcado(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("nombre: no puede estar vacío")
+        if len(v) > MAX_LARGO_NOMBRE:
+            raise ValueError(f"nombre: tiene {len(v)} caracteres; el máximo es {MAX_LARGO_NOMBRE}")
+        if _CARACTERES_PROHIBIDOS.search(v):
+            raise ValueError("nombre: no puede contener < > & ni caracteres de control")
+        return v
 
     @field_validator("datos")
     @classmethod
