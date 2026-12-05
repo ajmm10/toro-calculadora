@@ -60,7 +60,7 @@ matrices por cuadro llenaría el repositorio sin límite.
 Antes `main.py` armaba la matriz con NumPy:
 
 ```python
-return T @ Rz @ Ry @ Rx @ S      # ya no existe
+return T @ Rz @ Ry @ Rx @ S  # ya no existe
 ```
 
 Ahora solo manda los parámetros; la calculadora arma los cinco factores

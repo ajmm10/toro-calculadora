@@ -6,7 +6,8 @@ escala) y ella arma los cinco factores —T, Rz, Ry, Rx, S— y devuelve el
 producto M = T · Rz · Ry · Rx · S.
 
 La decisión es deliberada y verificable: no hay ninguna matriz de
-transformación ni multiplicación en este archivo, ni se importa numpy. Si la calculadora no responde,
+transformación ni multiplicación en este archivo, ni se importa numpy. Si la
+calculadora no responde,
 el visualizador no inventa la matriz por su cuenta: reporta el error y conserva
 la última transformación válida. Un respaldo silencioso haría imposible saber
 si la integración está funcionando.
@@ -72,6 +73,7 @@ async def cabeceras_seguridad(request: Request, call_next):
         respuesta.headers["Content-Security-Policy"] = CSP
     respuesta.headers.update(CABECERAS_SEGURIDAD)
     return respuesta
+
 
 # Three.js servido desde el propio contenedor, no desde un CDN: el proyecto
 # tiene que poder levantarse en una máquina sin internet, que es justamente lo
@@ -205,20 +207,24 @@ async def ws_transform(websocket: WebSocket):
                 try:
                     datos = await componer(params, cliente)
                 except httpx.HTTPError as e:
-                    await websocket.send_json({
-                        "origen": "error",
-                        "error": f"la calculadora no respondió: {e.__class__.__name__}",
-                        "url": ENDPOINT_TRANSFORMACION,
-                    })
+                    await websocket.send_json(
+                        {
+                            "origen": "error",
+                            "error": f"la calculadora no respondió: {e.__class__.__name__}",
+                            "url": ENDPOINT_TRANSFORMACION,
+                        }
+                    )
                     continue
 
                 M = datos["resultado"]
-                await websocket.send_json({
-                    "origen": "calculadora",
-                    "url": CALCULADORA_URL,
-                    "factores": len(datos["factores"]),
-                    "matrix": a_columnas(M),
-                    "rows": [[round(v, 4) for v in fila] for fila in M],
-                })
+                await websocket.send_json(
+                    {
+                        "origen": "calculadora",
+                        "url": CALCULADORA_URL,
+                        "factores": len(datos["factores"]),
+                        "matrix": a_columnas(M),
+                        "rows": [[round(v, 4) for v in fila] for fila in M],
+                    }
+                )
         except WebSocketDisconnect:
             pass

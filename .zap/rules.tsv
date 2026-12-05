@@ -1,0 +1,13 @@
+# Política de ZAP: qué hacer con cada alerta. Formato: id<TAB>ACCIÓN<TAB>(justificación)
+# Las alertas que no aparecen aquí quedan en WARN: se reportan pero no rompen el pipeline.
+40018	FAIL	(Inyección SQL)
+40012	FAIL	(XSS reflejado)
+40014	FAIL	(XSS persistente)
+90019	FAIL	(Inyección de código en el servidor)
+90020	FAIL	(Inyección de comandos del sistema operativo)
+6	FAIL	(Path traversal)
+7	FAIL	(Inclusión remota de archivos)
+10038	FAIL	(Falta Content-Security-Policy: regresión de la Actividad #5)
+10020	FAIL	(Falta X-Frame-Options: regresión de la Actividad #5)
+10021	FAIL	(Falta X-Content-Type-Options: regresión de la Actividad #5)
+10049	IGNORE	(Contenido no almacenable en caché: la API responde a propósito sin caché)
