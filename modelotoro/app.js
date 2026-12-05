@@ -110,7 +110,7 @@ async function loadModel(nombre) {
     encuadrar(radio);
 
     const forma = nube ? 'nube de puntos del volumen' : `malla ${data.grid}×${data.grid}`;
-    document.getElementById('titulo').textContent = `Visualizador 3D — ${nombre}`;
+    document.getElementById('titulo').textContent = `Visor 3D del toro — ${nombre}`;
     document.getElementById('info').textContent = `${points.length} vértices · ${forma}`;
 }
 
