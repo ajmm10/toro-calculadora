@@ -1,0 +1,193 @@
+{
+  "name": "Act12 · Agente del morph (Parte 6)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a1f0c6de-6b1e-4c39-9d2a-0f6e1c2b7a01",
+      "name": "Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Eres el asistente del visor de la dona y la taza. Puedes calcular formas intermedias del morph (t = 0 es la dona, t = 1 es la taza), guardarlas con un nombre y consultar las figuras guardadas.\n\n- Usa siempre las herramientas; no inventes datos.\n- Cuando calcules un morph, informa t, la resolución y cuántos vértices devolvió la calculadora.\n- Responde en español y breve."
+        }
+      },
+      "id": "a1f0c6de-6b1e-4c39-9d2a-0f6e1c2b7a02",
+      "name": "Agente del morph",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "a1f0c6de-6b1e-4c39-9d2a-0f6e1c2b7a03",
+      "name": "Gemini",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [0, 540]
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "a1f0c6de-6b1e-4c39-9d2a-0f6e1c2b7a04",
+      "name": "Memoria",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [160, 540]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Calcula la forma del morph dona → taza en un punto del camino. Parámetros: t (avance: 0 = dona, 1 = taza) y resolucion (lado de la malla: resolucion × resolucion vértices). Devuelve t, resolucion, fotogramas y count (número de vértices).",
+        "descriptionType": "manual",
+        "method": "POST",
+        "url": "http://host.docker.internal:8001/operaciones/morph",
+        "sendBody": true,
+        "specifyBody": "keypair",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "t",
+              "value": "={{ $fromAI('t', 'Avance del morph: 0 es la dona y 1 la taza', 'number') }}"
+            },
+            {
+              "name": "resolucion",
+              "value": "={{ $fromAI('resolucion', 'Lado de la malla devuelta', 'number') }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "optimizeResponse": true,
+        "responseType": "json",
+        "dataField": "",
+        "fieldsToInclude": "selected",
+        "fields": "t,resolucion,fotogramas,count,detail"
+      },
+      "id": "a1f0c6de-6b1e-4c39-9d2a-0f6e1c2b7a05",
+      "name": "calcular_morph",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [320, 540]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Guarda una forma del morph con un nombre para consultarla después. Parámetros: nombre, t y resolucion.",
+        "descriptionType": "manual",
+        "method": "POST",
+        "url": "http://host.docker.internal:8001/figuras",
+        "sendBody": true,
+        "specifyBody": "keypair",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "nombre",
+              "value": "={{ $fromAI('nombre', 'Nombre de la figura', 'string') }}"
+            },
+            {
+              "name": "t",
+              "value": "={{ $fromAI('t', 'Avance del morph: 0 es la dona y 1 la taza', 'number') }}"
+            },
+            {
+              "name": "resolucion",
+              "value": "={{ $fromAI('resolucion', 'Lado de la malla', 'number') }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "optimizeResponse": false
+      },
+      "id": "a1f0c6de-6b1e-4c39-9d2a-0f6e1c2b7a06",
+      "name": "guardar_figura",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [480, 540]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Lista las figuras guardadas: id, nombre, t y resolucion.",
+        "descriptionType": "manual",
+        "url": "http://host.docker.internal:8001/figuras",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "optimizeResponse": false
+      },
+      "id": "a1f0c6de-6b1e-4c39-9d2a-0f6e1c2b7a07",
+      "name": "listar_figuras",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [640, 540]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Consulta una figura guardada por su id numérico.",
+        "descriptionType": "manual",
+        "url": "=http://host.docker.internal:8001/figuras/{{ $fromAI('id', 'id numérico de la figura', 'number') }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "optimizeResponse": false
+      },
+      "id": "a1f0c6de-6b1e-4c39-9d2a-0f6e1c2b7a08",
+      "name": "consultar_figura",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [800, 540]
+    }
+  ],
+  "connections": {
+    "Chat": {
+      "main": [[{ "node": "Agente del morph", "type": "main", "index": 0 }]]
+    },
+    "Gemini": {
+      "ai_languageModel": [[{ "node": "Agente del morph", "type": "ai_languageModel", "index": 0 }]]
+    },
+    "Memoria": {
+      "ai_memory": [[{ "node": "Agente del morph", "type": "ai_memory", "index": 0 }]]
+    },
+    "calcular_morph": {
+      "ai_tool": [[{ "node": "Agente del morph", "type": "ai_tool", "index": 0 }]]
+    },
+    "guardar_figura": {
+      "ai_tool": [[{ "node": "Agente del morph", "type": "ai_tool", "index": 0 }]]
+    },
+    "listar_figuras": {
+      "ai_tool": [[{ "node": "Agente del morph", "type": "ai_tool", "index": 0 }]]
+    },
+    "consultar_figura": {
+      "ai_tool": [[{ "node": "Agente del morph", "type": "ai_tool", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
