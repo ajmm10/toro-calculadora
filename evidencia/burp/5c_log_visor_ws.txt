@@ -1,0 +1,15 @@
+INFO:     connection open
+INFO:     172.28.0.1:33476 - "WebSocket /ws/morph" [accepted]
+INFO:     connection open
+INFO:     172.28.0.1:54260 - "GET /model?nombre=toro HTTP/1.1" 200 OK
+INFO:     172.28.0.1:54270 - "GET /model?nombre=taza HTTP/1.1" 200 OK
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/uvicorn/protocols/websockets/websockets_sansio_impl.py", line 416, in run_asgi
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 6 (char 5)
+INFO:     172.28.0.1:53312 - "WebSocket /ws/morph" [accepted]
+INFO:     connection open
