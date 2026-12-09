@@ -2,6 +2,9 @@
 
 **PR:** <https://github.com/ajmm10/toro-calculadora/pull/2>
 **Título:** feat(morph): morph dona → taza calculado en la calculadora, con figuras guardadas.
+**Revisión publicada:** <https://github.com/ajmm10/toro-calculadora/pull/2#pullrequestreview-6254970936> (16 comentarios en línea y un resumen general)
+**Decisión:** **Request changes**. En GitHub aparece como *Comment* porque, al enviar la revisión con la cuenta `MoshFan64`, el cuadro no ofreció las opciones *Approve* ni *Request changes*. La decisión va en la primera línea del resumen publicado.
+**Pruebas en rojo y evidencia:** rama [`review-act12`](https://github.com/ajmm10/toro-calculadora/tree/review-act12)
 
 ---
 
